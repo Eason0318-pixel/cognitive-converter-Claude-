@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>認知功能公式轉換器</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Josefin+Sans:wght@100;300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e10;
+    --surface: #18181d;
+    --border: #3a3a44;
+    --accent: #c9a96e;
+    --accent-dim: #8a7050;
+    --text: #eee9e0;
+    --text-dim: #9a9590;
+    --text-mid: #bab5ad;
+    --slot-bg: #1e1e24;
+    --slot-active: #272733;
+    --result-bg: #141418;
+    --btn-idle-bg: #252530;
+    --btn-idle-border: #484858;
+    --btn-idle-text: #c8c3bb;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Josefin Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(ellipse at 20% 20%, rgba(201,169,110,0.04) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 80%, rgba(100,80,160,0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .wrapper {
+    width: 100%;
+    max-width: 680px;
+    position: relative;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 52px;
+    position: relative;
+  }
+
+  header::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin: 24px auto 0;
+  }
+
+  .main-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(26px, 5vw, 38px);
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: #ffffff;
+    line-height: 1.2;
+    text-shadow: 0 0 40px rgba(201,169,110,0.25), 0 2px 8px rgba(0,0,0,0.8);
+  }
+
+  .sub-badge {
+    display: inline-block;
+    margin-top: 14px;
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.35em;
+    color: #c9a96e;
+    border: 1px solid #c9a96e;
+    padding: 5px 14px;
+    text-transform: uppercase;
+    text-shadow: 0 0 12px rgba(201,169,110,0.4);
+  }
+
+  /* Input Panel */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 36px;
+    position: relative;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-dim), var(--accent), var(--accent-dim), transparent);
+  }
+
+  /* slots排版：2x2 grid，填入順序 */
+  .slots-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .slot {
+    background: var(--slot-bg);
+    border: 1px solid var(--border);
+    padding: 14px 16px 16px;
+    transition: border-color 0.25s, background 0.25s;
+    position: relative;
+  }
+
+  .slot.has-value {
+    background: var(--slot-active);
+    border-color: var(--accent-dim);
+  }
+
+  .slot-order {
+    font-size: 9px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+
+  .slot-label {
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    color: var(--text-mid);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 7px;
+  }
+
+  .opt-btn {
+    flex: 1;
+    padding: 8px 4px;
+    background: var(--btn-idle-bg);
+    border: 1px solid var(--btn-idle-border);
+    color: var(--btn-idle-text);
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .opt-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(201,169,110,0.08);
+  }
+
+  .opt-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0e0e10;
+    font-weight: 600;
+  }
+
+  /* 步驟提示點（精簡版） */
+  .fill-order-hint {
+    margin-top: 18px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .order-step {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .order-dot {
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .order-dot.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .order-dot.done {
+    background: var(--accent-dim);
+    border-color: var(--accent-dim);
+    color: var(--bg);
+  }
+
+  .order-arrow {
+    color: var(--border);
+    font-size: 9px;
+    flex-shrink: 0;
+  }
+
+  /* MBTI 實時字母列 */
+  .mbti-realtime {
+    display: flex;
+    gap: 2px;
+    align-items: baseline;
+    margin-bottom: 20px;
+  }
+
+  .mbti-char {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 9vw, 48px);
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    transition: color 0.3s, opacity 0.3s;
+    min-width: 1ch;
+    text-align: center;
+  }
+
+  .mbti-char.filled {
+    color: var(--accent);
+  }
+
+  .mbti-char.empty-char {
+    color: var(--border);
+  }
+
+  /* Result Display */
+  .result-section {
+    margin-top: 24px;
+    background: var(--result-bg);
+    border: 1px solid var(--border);
+    padding: 28px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-section::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-dim), transparent);
+  }
+
+  .result-label {
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .result-formula {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 0;
+  }
+
+  .func-slot {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 4.5vw, 26px);
+    font-weight: 300;
+    color: var(--text-dim);
+    letter-spacing: 0.03em;
+    transition: color 0.4s;
+    min-width: 0;
+    flex: 1;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .func-slot.filled {
+    color: var(--text);
+  }
+
+  .func-slot.accent {
+    color: var(--accent);
+  }
+
+  .func-separator {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 14px;
+    color: var(--border);
+    letter-spacing: 0.1em;
+    margin: 0 4px;
+    align-self: center;
+  }
+
+  .result-type-name {
+    margin-top: 12px;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    min-height: 14px;
+    transition: color 0.3s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .result-type-name.has-name {
+    color: var(--accent);
+  }
+
+  /* Reset button */
+  .reset-btn {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:hover {
+    border-color: var(--text-dim);
+    color: var(--text-mid);
+  }
+
+  /* Step message */
+  .step-msg {
+    margin-top: 12px;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--accent-dim);
+    text-transform: uppercase;
+    min-height: 12px;
+    text-align: center;
+    transition: color 0.3s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .step-msg.active {
+    color: var(--accent);
+  }
+
+  /* Disabled slot */
+  .slot.disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 32px;
+    text-align: center;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 480px) {
+    .panel { padding: 24px 18px; }
+    .slots-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <h1 class="main-title">認知功能公式轉換器</h1>
+    <span class="sub-badge">MBTI</span>
+  </header>
+
+  <div class="panel">
+    <div class="slots-grid">
+
+      <!-- ① 態度類型 E/I -->
+      <div class="slot" id="slot1">
+        <div class="slot-order">① 第一步</div>
+        <div class="slot-label">態度類型</div>
+        <div class="btn-group">
+          <button class="opt-btn" data-slot="1" data-val="E">E</button>
+          <button class="opt-btn" data-slot="1" data-val="I">I</button>
+        </div>
+      </div>
+
+      <!-- ② 外傾功能類型 J/P -->
+      <div class="slot disabled" id="slot4">
+        <div class="slot-order">② 第二步</div>
+        <div class="slot-label">外傾功能類型</div>
+        <div class="btn-group">
+          <button class="opt-btn" data-slot="4" data-val="J">J</button>
+          <button class="opt-btn" data-slot="4" data-val="P">P</button>
+        </div>
+      </div>
+
+      <!-- ③/④ 非理性功能 N/S -->
+      <div class="slot disabled" id="slot2">
+        <div class="slot-order">③/④ 任意</div>
+        <div class="slot-label">非理性功能</div>
+        <div class="btn-group">
+          <button class="opt-btn" data-slot="2" data-val="N">N</button>
+          <button class="opt-btn" data-slot="2" data-val="S">S</button>
+        </div>
+      </div>
+
+      <!-- ③/④ 理性功能 T/F -->
+      <div class="slot disabled" id="slot3">
+        <div class="slot-order">③/④ 任意</div>
+        <div class="slot-label">理性功能</div>
+        <div class="btn-group">
+          <button class="opt-btn" data-slot="3" data-val="T">T</button>
+          <button class="opt-btn" data-slot="3" data-val="F">F</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step message -->
+    <div class="step-msg" id="stepMsg">請先選擇「態度類型」E 或 I</div>
+
+    <!-- Fill order indicator -->
+    <div class="fill-order-hint">
+      <div class="order-step">
+        <div class="order-dot active" id="dot1">1</div>
+        <span>態度</span>
+      </div>
+      <div class="order-arrow">→</div>
+      <div class="order-step">
+        <div class="order-dot" id="dot4">2</div>
+        <span>外傾功能</span>
+      </div>
+      <div class="order-arrow">→</div>
+      <div class="order-step">
+        <div class="order-dot" id="dot23">3</div>
+        <span>非理性 / 理性</span>
+      </div>
+      <div class="order-arrow">→</div>
+      <div class="order-step">
+        <div class="order-dot" id="dot23b">4</div>
+        <span>剩餘</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-section">
+    <div class="result-label">MBTI 類型</div>
+    <div class="mbti-realtime">
+      <span class="mbti-char empty-char" id="mc1">_</span>
+      <span class="mbti-char empty-char" id="mc2">_</span>
+      <span class="mbti-char empty-char" id="mc3">_</span>
+      <span class="mbti-char empty-char" id="mc4">_</span>
+    </div>
+    <div class="result-label" style="margin-bottom:12px;">認知功能排序</div>
+    <div class="result-formula">
+      <div class="func-slot" id="f1">__</div>
+      <div class="func-separator">—</div>
+      <div class="func-slot" id="f2">__</div>
+      <div class="func-separator">—</div>
+      <div class="func-slot" id="f3">__</div>
+      <div class="func-separator">—</div>
+      <div class="func-slot" id="f4">__</div>
+    </div>
+    <div class="result-type-name" id="typeName"></div>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">↺ &nbsp; 重置</button>
+
+  <footer>Classic Jungian Cognitive Function System</footer>
+</div>
+
+<script>
+// State
+const state = { s1: null, s4: null, s2: null, s3: null };
+// Fill order tracking
+let fillOrder = []; // which of s2/s3 was filled first
+
+// MBTI type names (full 4-letter for display when complete)
+const typeNames = {
+  'ENFJ':'ENFJ', 'ENFP':'ENFP', 'ENTJ':'ENTJ', 'ENTP':'ENTP',
+  'ESFJ':'ESFJ', 'ESFP':'ESFP', 'ESTJ':'ESTJ', 'ESTP':'ESTP',
+  'INFJ':'INFJ', 'INFP':'INFP', 'INTJ':'INTJ', 'INTP':'INTP',
+  'ISFJ':'ISFJ', 'ISFP':'ISFP', 'ISTJ':'ISTJ', 'ISTP':'ISTP',
+};
+
+// Cognitive function stacks per MBTI type
+const stacks = {
+  ENFJ: ['Fe','Ni','Se','Ti'], ENFP: ['Ne','Fi','Te','Si'],
+  ENTJ: ['Te','Ni','Se','Fi'], ENTP: ['Ne','Ti','Fe','Si'],
+  ESFJ: ['Fe','Si','Ne','Ti'], ESFP: ['Se','Fi','Te','Ni'],
+  ESTJ: ['Te','Si','Ne','Fi'], ESTP: ['Se','Ti','Fe','Ni'],
+  INFJ: ['Ni','Fe','Ti','Se'], INFP: ['Fi','Ne','Si','Te'],
+  INTJ: ['Ni','Te','Fi','Se'], INTP: ['Ti','Ne','Si','Fe'],
+  ISFJ: ['Si','Fe','Ti','Ne'], ISFP: ['Fi','Se','Ni','Te'],
+  ISTJ: ['Si','Te','Fi','Ne'], ISTP: ['Ti','Se','Ni','Fe'],
+};
+
+function getAttitudes(s1) {
+  // Returns [att1, att2, att3, att4] based on E/I
+  if (s1 === 'E') return ['e','i','e','i'];
+  return ['i','e','i','e'];
+}
+
+function computeFormula() {
+  const { s1, s4, s2, s3 } = state;
+  const atts = s1 ? getAttitudes(s1) : null;
+
+  // Determine which rational function is extraverted based on s4
+  // J = rational function (T/F) is extraverted
+  // P = irrational function (N/S) is extraverted
+  // The extraverted dominant/auxiliary determines the first two positions
+
+  // Build the 4 slots progressively
+  let f = ['__','__','__','__'];
+
+  if (!s1) return f;
+
+  // Attitudes known
+  const [a1,a2,a3,a4] = atts;
+
+  if (!s4) {
+    // Only s1 known: show attitudes
+    f = [`_${a1}`, `_${a2}`, `_${a3}`, `_${a4}`];
+    return f;
+  }
+
+  // s1 and s4 known
+  // s4 = J: extraverted function is rational (T/F); dominant for E = rational, for I = irrational
+  // s4 = P: extraverted function is irrational (N/S)
+
+  // For J: the extraverted rational func is in position matching extraverted attitude
+  // For E+J: pos1=e → rational; pos2=i → irrational; pos3=e → rational; pos4=i → irrational
+  //   i.e. rational on e positions, irrational on i positions
+  // For I+J: pos1=i → irrational; pos2=e → rational; pos3=i → irrational; pos4=e → rational
+  //   i.e. rational on e positions (2,4), irrational on i positions (1,3)
+  // For P (extraverted irrational):
+  //   irrational on e positions, rational on i positions
+
+  // Type of func per position:
+  // position type = 'rational' or 'irrational'
+  function posType(idx) {
+    // idx 0-3
+    const att = atts[idx]; // 'e' or 'i'
+    if (s4 === 'J') {
+      // rational on extraverted positions
+      return att === 'e' ? 'rational' : 'irrational';
+    } else {
+      // P: irrational on extraverted positions
+      return att === 'e' ? 'irrational' : 'rational';
+    }
+  }
+
+  // Now fill in with known functions
+  function funcLabel(posIdx) {
+    const pt = posType(posIdx);
+    const att = atts[posIdx];
+    let fn = null;
+    if (pt === 'rational') {
+      fn = s3; // T or F
+    } else {
+      fn = s2; // N or S
+    }
+    if (fn) return `${fn}${att}`;
+    // Unknown: show placeholder with att
+    if (pt === 'rational') return s3 ? `${s3}${att}` : `T/F${att}`;
+    return s2 ? `${s2}${att}` : `N/S${att}`;
+  }
+
+  f = [funcLabel(0), funcLabel(1), funcLabel(2), funcLabel(3)];
+  return f;
+}
+
+function getTypeName() {
+  const { s1, s4, s2, s3 } = state;
+  if (!s1 || !s4 || !s2 || !s3) return '';
+  // Build MBTI string: E/I + N/S + T/F + J/P
+  return `${s1}${s2}${s3}${s4}`;
+}
+
+function updateDisplay() {
+  const f = computeFormula();
+  const ids = ['f1','f2','f3','f4'];
+  ids.forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.textContent = f[i];
+    if (f[i] === '__') {
+      el.className = 'func-slot';
+    } else if (f[i].includes('/')) {
+      el.className = 'func-slot filled';
+    } else {
+      el.className = 'func-slot filled accent';
+    }
+  });
+
+  const typeName = getTypeName();
+  const nameEl = document.getElementById('typeName');
+  if (typeName && stacks[typeName]) {
+    nameEl.textContent = `完整排序：${stacks[typeName].join(' — ')}`;
+    nameEl.className = 'result-type-name has-name';
+  } else {
+    nameEl.textContent = '';
+    nameEl.className = 'result-type-name';
+  }
+}
+
+function updateSlotStates() {
+  const { s1, s4, s2, s3 } = state;
+  const step2Done = s4 !== null;
+
+  document.getElementById('slot4').classList.toggle('disabled', !s1);
+  document.getElementById('slot2').classList.toggle('disabled', !step2Done);
+  document.getElementById('slot3').classList.toggle('disabled', !step2Done);
+
+  ['slot1','slot2','slot3','slot4'].forEach(id => {
+    const key = id.replace('slot','s');
+    document.getElementById(id).classList.toggle('has-value', state[key] !== null);
+  });
+}
+
+function updateMBTIRealtime() {
+  // MBTI 順序：E/I, N/S, T/F, J/P → s1, s2, s3, s4
+  const chars = [state.s1, state.s2, state.s3, state.s4];
+  const ids = ['mc1','mc2','mc3','mc4'];
+  chars.forEach((val, i) => {
+    const el = document.getElementById(ids[i]);
+    if (val) {
+      el.textContent = val;
+      el.className = 'mbti-char filled';
+    } else {
+      el.textContent = '_';
+      el.className = 'mbti-char empty-char';
+    }
+  });
+}
+
+function updateDots() {
+  const { s1, s4, s2, s3 } = state;
+  const d1 = document.getElementById('dot1');
+  const d4 = document.getElementById('dot4');
+  const d23 = document.getElementById('dot23');
+  const d23b = document.getElementById('dot23b');
+
+  function setDot(el, status) {
+    el.classList.remove('active','done');
+    if (status === 'active') el.classList.add('active');
+    if (status === 'done') el.classList.add('done');
+  }
+
+  if (!s1) {
+    setDot(d1,'active'); setDot(d4,''); setDot(d23,''); setDot(d23b,'');
+  } else if (!s4) {
+    setDot(d1,'done'); setDot(d4,'active'); setDot(d23,''); setDot(d23b,'');
+  } else if (!s2 && !s3) {
+    setDot(d1,'done'); setDot(d4,'done'); setDot(d23,'active'); setDot(d23b,'');
+  } else if ((s2 && !s3) || (!s2 && s3)) {
+    setDot(d1,'done'); setDot(d4,'done'); setDot(d23,'done'); setDot(d23b,'active');
+  } else {
+    setDot(d1,'done'); setDot(d4,'done'); setDot(d23,'done'); setDot(d23b,'done');
+  }
+}
+
+function updateStepMsg() {
+  const { s1, s4, s2, s3 } = state;
+  const el = document.getElementById('stepMsg');
+  if (!s1) {
+    el.textContent = '請先選擇「態度類型」E 或 I';
+    el.className = 'step-msg active';
+  } else if (!s4) {
+    el.textContent = '請選擇「外傾功能類型」J 或 P';
+    el.className = 'step-msg active';
+  } else if (!s2 && !s3) {
+    el.textContent = '請選擇「非理性功能」或「理性功能」（任意順序）';
+    el.className = 'step-msg active';
+  } else if (!s2 || !s3) {
+    el.textContent = '最後一步：填入剩餘功能類型';
+    el.className = 'step-msg active';
+  } else {
+    el.textContent = '✓ 轉換完成';
+    el.className = 'step-msg';
+    el.style.color = 'var(--accent)';
+    setTimeout(() => { el.style.color = ''; }, 1500);
+  }
+}
+
+// Button click handler
+document.querySelectorAll('.opt-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const slot = this.dataset.slot; // '1','2','3','4'
+    const val = this.dataset.val;
+    const key = `s${slot}`;
+
+    // Toggle off if already selected
+    if (state[key] === val) {
+      state[key] = null;
+      this.classList.remove('selected');
+    } else {
+      // Deselect other button in same slot
+      document.querySelectorAll(`[data-slot="${slot}"]`).forEach(b => b.classList.remove('selected'));
+      state[key] = val;
+      this.classList.add('selected');
+    }
+
+    updateSlotStates();
+    updateDots();
+    updateStepMsg();
+    updateMBTIRealtime();
+    updateDisplay();
+  });
+});
+
+function resetAll() {
+  ['s1','s2','s3','s4'].forEach(k => state[k] = null);
+  document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  fillOrder = [];
+  updateSlotStates();
+  updateDots();
+  updateStepMsg();
+  updateMBTIRealtime();
+  updateDisplay();
+}
+
+// Init
+updateSlotStates();
+updateDots();
+updateStepMsg();
+updateMBTIRealtime();
+updateDisplay();
+</script>
+</body>
+</html>
