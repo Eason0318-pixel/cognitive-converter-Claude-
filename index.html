@@ -7,20 +7,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Josefin+Sans:wght@100;300;400&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0e0e10;
-    --surface: #18181d;
-    --border: #3a3a44;
-    --accent: #c9a96e;
-    --accent-dim: #8a7050;
-    --text: #eee9e0;
-    --text-dim: #9a9590;
-    --text-mid: #bab5ad;
-    --slot-bg: #1e1e24;
-    --slot-active: #272733;
-    --result-bg: #141418;
-    --btn-idle-bg: #252530;
-    --btn-idle-border: #484858;
-    --btn-idle-text: #c8c3bb;
+    --bg: #f5f0e8;
+    --surface: #ede8de;
+    --border: #c8bfaa;
+    --accent: #7a5c38;
+    --accent-dim: #a07d55;
+    --text: #2a2318;
+    --text-dim: #7a7060;
+    --text-mid: #4a3e2e;
+    --slot-bg: #f0ebe0;
+    --slot-active: #e8e0d0;
+    --result-bg: #ebe5d8;
+    --btn-idle-bg: #e4ddd0;
+    --btn-idle-border: #b8ae9a;
+    --btn-idle-text: #3a3025;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -43,8 +43,8 @@
     content: '';
     position: fixed;
     inset: 0;
-    background-image: radial-gradient(ellipse at 20% 20%, rgba(201,169,110,0.04) 0%, transparent 60%),
-                      radial-gradient(ellipse at 80% 80%, rgba(100,80,160,0.04) 0%, transparent 60%);
+    background-image: radial-gradient(ellipse at 20% 20%, rgba(122,92,56,0.06) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 80%, rgba(160,125,85,0.05) 0%, transparent 60%);
     pointer-events: none;
   }
 
@@ -75,26 +75,148 @@
     font-size: clamp(26px, 5vw, 38px);
     font-weight: 400;
     letter-spacing: 0.12em;
-    color: #ffffff;
+    color: #1e1610;
     line-height: 1.2;
-    text-shadow: 0 0 40px rgba(201,169,110,0.25), 0 2px 8px rgba(0,0,0,0.8);
+    text-shadow: 0 1px 3px rgba(200,180,150,0.4);
   }
 
-  .sub-badge {
-    display: inline-block;
-    margin-top: 14px;
+  /* 模型切換標籤列 */
+  .model-tabs {
+    display: flex;
+    margin-top: 20px;
+    background: #ddd6c8;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 5px;
+    gap: 3px;
+  }
+
+  .model-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.25s;
+    border: none;
+    background: transparent;
+    gap: 4px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .model-tab:hover {
+    background: rgba(122,92,56,0.08);
+  }
+
+  .model-tab.active {
+    background: var(--bg);
+    box-shadow: 0 1px 6px rgba(100,70,30,0.15);
+  }
+
+  .model-tab-icon {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dim);
+    transition: color 0.2s, transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .model-tab.active .model-tab-icon {
+    color: var(--accent);
+    transform: scale(1.1);
+  }
+
+  .model-tab-label {
     font-family: 'Josefin Sans', sans-serif;
-    font-size: 11px;
+    font-size: 7px;
     font-weight: 400;
-    letter-spacing: 0.35em;
-    color: #c9a96e;
-    border: 1px solid #c9a96e;
-    padding: 5px 14px;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    text-shadow: 0 0 12px rgba(201,169,110,0.4);
+    color: var(--text-dim);
+    transition: color 0.2s;
+    white-space: nowrap;
+    line-height: 1.2;
+    text-align: center;
   }
 
-  /* Input Panel */
+  .model-tab.active .model-tab-label {
+    color: var(--accent);
+  }
+
+  /* 模型內容面板 */
+  .model-panel {
+    display: none;
+  }
+
+  .model-panel.active {
+    display: block;
+  }
+
+  /* 空白模板佔位 */
+  .placeholder-panel {
+    padding: 48px 24px;
+    text-align: center;
+    border: 1px dashed var(--border);
+    background: var(--surface);
+    position: relative;
+  }
+
+  .placeholder-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-dim), var(--accent), var(--accent-dim), transparent);
+  }
+
+  .placeholder-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 300;
+    color: var(--text-mid);
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+
+  .placeholder-sub {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  /* 模型簡介欄位 */
+  .model-intro {
+    margin: 16px 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent-dim);
+    padding: 14px 18px;
+  }
+
+  .model-intro-label {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .model-intro-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--text-dim);
+    line-height: 1.7;
+    letter-spacing: 0.03em;
+    font-style: italic;
+  }
   .panel {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -110,11 +232,11 @@
     background: linear-gradient(90deg, transparent, var(--accent-dim), var(--accent), var(--accent-dim), transparent);
   }
 
-  /* slots排版：2x2 grid，填入順序 */
+  /* slots排版：單欄垂直，填入順序 */
   .slots-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 
   .slot {
@@ -131,19 +253,19 @@
   }
 
   .slot-order {
-    font-size: 9px;
-    font-weight: 300;
-    letter-spacing: 0.25em;
-    color: var(--text-dim);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    color: var(--accent);
     margin-bottom: 5px;
     text-transform: uppercase;
   }
 
   .slot-label {
-    font-size: 11px;
-    font-weight: 300;
-    letter-spacing: 0.18em;
-    color: var(--text-mid);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    color: var(--text);
     margin-bottom: 12px;
     text-transform: uppercase;
     white-space: nowrap;
@@ -156,14 +278,14 @@
 
   .opt-btn {
     flex: 1;
-    padding: 8px 4px;
+    padding: 10px 4px;
     background: var(--btn-idle-bg);
     border: 1px solid var(--btn-idle-border);
     color: var(--btn-idle-text);
     font-family: 'Josefin Sans', sans-serif;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 400;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.15em;
     cursor: pointer;
     transition: all 0.2s;
     text-transform: uppercase;
@@ -172,13 +294,13 @@
   .opt-btn:hover {
     border-color: var(--accent);
     color: var(--accent);
-    background: rgba(201,169,110,0.08);
+    background: rgba(122,92,56,0.08);
   }
 
   .opt-btn.selected {
     background: var(--accent);
     border-color: var(--accent);
-    color: #0e0e10;
+    color: #f5f0e8;
     font-weight: 600;
   }
 
@@ -221,9 +343,9 @@
   }
 
   .order-dot.done {
-    background: var(--accent-dim);
-    border-color: var(--accent-dim);
-    color: var(--bg);
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #f5f0e8;
   }
 
   .order-arrow {
@@ -256,7 +378,7 @@
   }
 
   .mbti-char.empty-char {
-    color: var(--border);
+    color: #c0b8a8;
   }
 
   /* Result Display */
@@ -398,8 +520,9 @@
   }
 
   @media (max-width: 480px) {
-    .panel { padding: 24px 18px; }
-    .slots-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .panel { padding: 20px 16px; }
+    .slot { padding: 12px 16px; }
+    .slot-meta { min-width: 80px; }
   }
 </style>
 </head>
@@ -407,8 +530,76 @@
 <div class="wrapper">
   <header>
     <h1 class="main-title">認知功能公式轉換器</h1>
-    <span class="sub-badge">MBTI</span>
+    <div class="model-tabs">
+      <button class="model-tab active" data-model="mbti">
+        <span class="model-tab-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2.5" y="2.5" width="15" height="15" rx="2" stroke="currentColor" stroke-width="1.4"/>
+            <rect x="6" y="6" width="8" height="8" rx="1" stroke="currentColor" stroke-width="1.2"/>
+          </svg>
+        </span>
+        <span class="model-tab-label">MBTI</span>
+      </button>
+      <button class="model-tab" data-model="j8">
+        <span class="model-tab-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.4"/>
+            <circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.1"/>
+            <line x1="10" y1="2.5" x2="10" y2="7.5" stroke="currentColor" stroke-width="1.1"/>
+            <line x1="10" y1="12.5" x2="10" y2="17.5" stroke="currentColor" stroke-width="1.1"/>
+            <line x1="2.5" y1="10" x2="7.5" y2="10" stroke="currentColor" stroke-width="1.1"/>
+            <line x1="12.5" y1="10" x2="17.5" y2="10" stroke="currentColor" stroke-width="1.1"/>
+            <line x1="4.7" y1="4.7" x2="8.2" y2="8.2" stroke="currentColor" stroke-width="1.1"/>
+            <line x1="11.8" y1="11.8" x2="15.3" y2="15.3" stroke="currentColor" stroke-width="1.1"/>
+            <line x1="15.3" y1="4.7" x2="11.8" y2="8.2" stroke="currentColor" stroke-width="1.1"/>
+            <line x1="8.2" y1="11.8" x2="4.7" y2="15.3" stroke="currentColor" stroke-width="1.1"/>
+          </svg>
+        </span>
+        <span class="model-tab-label">榮格八維</span>
+      </button>
+      <button class="model-tab" data-model="beebe">
+        <span class="model-tab-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.4"/>
+            <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.2"/>
+            <line x1="10" y1="2.5" x2="10" y2="6.5" stroke="currentColor" stroke-width="1.2"/>
+            <line x1="10" y1="13.5" x2="10" y2="17.5" stroke="currentColor" stroke-width="1.2"/>
+            <line x1="2.5" y1="10" x2="6.5" y2="10" stroke="currentColor" stroke-width="1.2"/>
+            <line x1="13.5" y1="10" x2="17.5" y2="10" stroke="currentColor" stroke-width="1.2"/>
+          </svg>
+        </span>
+        <span class="model-tab-label">畢比模型</span>
+      </button>
+      <button class="model-tab" data-model="cj">
+        <span class="model-tab-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="10,2.5 17.5,17.5 2.5,17.5" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <polygon points="10,7 15,16 5,16" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="model-tab-label">經典榮格</span>
+      </button>
+      <button class="model-tab" data-model="jts">
+        <span class="model-tab-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="10" y1="2.5" x2="10" y2="17.5" stroke="currentColor" stroke-width="1.2"/>
+            <line x1="2.5" y1="10" x2="17.5" y2="10" stroke="currentColor" stroke-width="1.2"/>
+            <ellipse cx="10" cy="10" rx="3.5" ry="7.5" stroke="currentColor" stroke-width="1.1"/>
+          </svg>
+        </span>
+        <span class="model-tab-label">JTS</span>
+      </button>
+    </div>
   </header>
+
+  <!-- MBTI 模型面板 -->
+  <div class="model-panel active" id="panel-mbti">
+
+  <div class="model-intro">
+    <div class="model-intro-label">關於此模型</div>
+    <div class="model-intro-text" id="intro-mbti">此處將填入 MBTI 模型簡介。</div>
+  </div>
 
   <div class="panel">
     <div class="slots-grid">
@@ -452,7 +643,8 @@
           <button class="opt-btn" data-slot="3" data-val="F">F</button>
         </div>
       </div>
-    </div>
+
+    </div><!-- end slots-grid -->
 
     <!-- Step message -->
     <div class="step-msg" id="stepMsg">請先選擇「態度類型」E 或 I</div>
@@ -479,7 +671,8 @@
         <span>剩餘</span>
       </div>
     </div>
-  </div>
+
+  </div><!-- end panel -->
 
   <!-- Result -->
   <div class="result-section">
@@ -505,8 +698,58 @@
 
   <button class="reset-btn" onclick="resetAll()">↺ &nbsp; 重置</button>
 
+</div><!-- end panel-mbti -->
+
+<!-- 榮格八維面板 -->
+<div class="model-panel" id="panel-j8">
+  <div class="model-intro">
+    <div class="model-intro-label">關於此模型</div>
+    <div class="model-intro-text">此處將填入榮格八維的簡介。</div>
+  </div>
+  <div class="placeholder-panel">
+    <div class="placeholder-title">榮格八維</div>
+    <div class="placeholder-sub">Jungian Eight Functions · 建置中</div>
+  </div>
+</div><!-- end panel-j8 -->
+
+<!-- 畢比模型面板 -->
+<div class="model-panel" id="panel-beebe">
+  <div class="model-intro">
+    <div class="model-intro-label">關於此模型</div>
+    <div class="model-intro-text">此處將填入畢比模型（榮格八維原型學派）的簡介。</div>
+  </div>
+  <div class="placeholder-panel">
+    <div class="placeholder-title">畢比模型</div>
+    <div class="placeholder-sub">榮格八維原型學派 · 建置中</div>
+  </div>
+</div><!-- end panel-beebe -->
+
+<!-- 經典榮格面板 -->
+<div class="model-panel" id="panel-cj">
+  <div class="model-intro">
+    <div class="model-intro-label">關於此模型</div>
+    <div class="model-intro-text">此處將填入經典榮格（CJ）的簡介。</div>
+  </div>
+  <div class="placeholder-panel">
+    <div class="placeholder-title">經典榮格 (CJ)</div>
+    <div class="placeholder-sub">榮格八維經典學派 · 建置中</div>
+  </div>
+</div><!-- end panel-cj -->
+
+<!-- 榮格類型系統面板 -->
+<div class="model-panel" id="panel-jts">
+  <div class="model-intro">
+    <div class="model-intro-label">關於此模型</div>
+    <div class="model-intro-text">此處將填入榮格類型系統（JTS）的簡介。</div>
+  </div>
+  <div class="placeholder-panel">
+    <div class="placeholder-title">榮格類型系統 (JTS)</div>
+    <div class="placeholder-sub">Jungian Type System · 建置中</div>
+  </div>
+</div><!-- end panel-jts -->
+
   <footer>Classic Jungian Cognitive Function System</footer>
-</div>
+</div><!-- end wrapper -->
 
 <script>
 // State
@@ -721,19 +964,40 @@ function updateStepMsg() {
   }
 }
 
-// Button click handler
-document.querySelectorAll('.opt-btn').forEach(btn => {
+// 模型切換
+document.querySelectorAll('.model-tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    const model = this.dataset.model;
+    document.querySelectorAll('.model-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.model-panel').forEach(p => p.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById(`panel-${model}`).classList.add('active');
+  });
+});
+
+// Button click handler — MBTI only (data-slot)
+document.querySelectorAll('.opt-btn[data-slot]').forEach(btn => {
   btn.addEventListener('click', function() {
-    const slot = this.dataset.slot; // '1','2','3','4'
+    const slot = this.dataset.slot;
     const val = this.dataset.val;
     const key = `s${slot}`;
 
-    // Toggle off if already selected
     if (state[key] === val) {
       state[key] = null;
       this.classList.remove('selected');
+      // 取消 s1 時，連帶清除所有後續步驟
+      if (slot === '1') {
+        ['s2','s3','s4'].forEach(k => state[k] = null);
+        document.querySelectorAll('[data-slot="2"],[data-slot="3"],[data-slot="4"]')
+          .forEach(b => b.classList.remove('selected'));
+      }
+      // 取消 s4 時，連帶清除 s2、s3
+      if (slot === '4') {
+        ['s2','s3'].forEach(k => state[k] = null);
+        document.querySelectorAll('[data-slot="2"],[data-slot="3"]')
+          .forEach(b => b.classList.remove('selected'));
+      }
     } else {
-      // Deselect other button in same slot
       document.querySelectorAll(`[data-slot="${slot}"]`).forEach(b => b.classList.remove('selected'));
       state[key] = val;
       this.classList.add('selected');
@@ -749,7 +1013,7 @@ document.querySelectorAll('.opt-btn').forEach(btn => {
 
 function resetAll() {
   ['s1','s2','s3','s4'].forEach(k => state[k] = null);
-  document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('[data-slot]').forEach(b => b.classList.remove('selected'));
   fillOrder = [];
   updateSlotStates();
   updateDots();
@@ -758,7 +1022,9 @@ function resetAll() {
   updateDisplay();
 }
 
+// =====================
 // Init
+// =====================
 updateSlotStates();
 updateDots();
 updateStepMsg();
